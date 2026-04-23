@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sınav Analiz Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:Inter,system-ui,sans-serif;background:#060d1a;color:#e2e8f0;min-height:100%;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;touch-action:manipulation;cursor:pointer}
+input,textarea{cursor:text}
+
+.hdr{background:#0d1a30;border-bottom:2px solid #00d4ff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;gap:10px}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.hdr-i{width:34px;height:34px;background:linear-gradient(135deg,#00d4ff,#0099bb);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-t{font-family:Playfair Display,Georgia,serif;font-size:13px;color:#00d4ff;letter-spacing:1px;line-height:1.3}
+.hdr-t span{display:block;font-family:Inter,sans-serif;font-size:9px;color:#8892a4;font-weight:400;letter-spacing:.4px}
+.btn-pdf{background:linear-gradient(135deg,#f0a500,#cc8800);color:#000;font-weight:700;font-size:11px;padding:10px 18px;border:none;border-radius:7px;display:flex;align-items:center;gap:6px;font-family:Playfair Display,Georgia,serif;letter-spacing:.5px;min-height:38px}
+.btn-pdf:active{opacity:.8}
+
+.lay{display:grid;grid-template-columns:265px 1fr;height:calc(100vh - 54px)}
+@media(max-width:720px){.lay{grid-template-columns:1fr;height:auto}.side{height:auto;max-height:none;border-right:none;border-bottom:2px solid #1e3050}}
+.side{background:#091222;border-right:1px solid #1e3050;overflow-y:auto;padding:14px 12px;-webkit-overflow-scrolling:touch}
+.main{overflow-y:auto;padding:14px;background:#060d1a;-webkit-overflow-scrolling:touch}
+
+.st{font-family:Playfair Display,Georgia,serif;font-size:9px;color:#00d4ff;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1e3050}
+.fg{margin-bottom:9px}
+.fg label{display:block;font-size:9px;color:#8892a4;text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+.fg input,.fg select,.fg textarea{width:100%;background:#0d1a30;border:1px solid #1e3050;border-radius:5px;color:#e2e8f0;font-size:12px;padding:8px 9px;-webkit-appearance:none;appearance:none}
+.fg select{background-image:url(“data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%2300d4ff' stroke-width='1.5' fill='none'/></svg>”);background-repeat:no-repeat;background-position:right 9px center;padding-right:28px}
+.fg select option{background:#0d1a30;color:#e2e8f0}
+.fg textarea{min-height:54px;line-height:1.5;font-size:11px;resize:vertical}
+.sep{border:none;border-top:1px solid #1e3050;margin:12px 0}
+
+.qh{display:grid;grid-template-columns:20px 1fr 42px 50px 24px;gap:4px;margin-bottom:5px;font-size:9px;color:#8892a4;text-transform:uppercase;letter-spacing:.5px;text-align:center}
+.qh span:nth-child(2){text-align:left}
+.qr{display:grid;grid-template-columns:20px 1fr 42px 50px 24px;gap:4px;align-items:center;margin-bottom:5px}
+.qr .qn{font-size:9px;color:#00d4ff;text-align:center;font-weight:700}
+.qr input{background:#0d1a30;border:1px solid #1e3050;border-radius:4px;color:#e2e8f0;font-size:10px;padding:6px;width:100%;text-align:center;-webkit-appearance:none}
+.qr input:nth-child(2){text-align:left}
+.qr input:focus{outline:none;border-color:#00d4ff}
+.qdel{background:#1e3050;border:none;color:#ff4d6d;font-size:14px;width:22px;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1}
+.qdel:active{background:#ff4d6d;color:#fff}
+
+.addq{width:100%;background:#0d1a30;border:1px dashed #00d4ff44;color:#00d4ff;font-size:11px;padding:8px;border-radius:5px;margin-top:5px;min-height:34px}
+.addq:active{background:#112240}
+
+.wt{display:flex;justify-content:space-between;margin-top:6px;font-size:9px;color:#8892a4}
+.wt .ok{color:#0be881;font-weight:700}
+.wt .err{color:#ff4d6d;font-weight:700}
+
+.card{background:#091222;border:1px solid #1e3050;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.ch{background:#0d1a30;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e3050;gap:8px;flex-wrap:wrap}
+.ch h3{font-family:Playfair Display,Georgia,serif;font-size:10px;color:#00d4ff;letter-spacing:.8px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.bs{background:#0d1a30;border:1px solid #00d4ff44;color:#00d4ff;font-size:10px;padding:6px 12px;border-radius:5px;min-height:30px}
+.bs:active{background:#112240}
+
+.tw{overflow-x:auto;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead{position:sticky;top:0;z-index:5}
+thead th{background:#0d1a30;color:#00d4ff;font-size:9px;font-weight:600;text-transform:uppercase;padding:7px 6px;text-align:center;border-bottom:2px solid #1e3050;white-space:nowrap}
+thead th.qt{color:#c8d4e0;font-size:8px;min-width:42px}
+.qt .qm{display:block;color:#f0a500;font-size:7px;font-weight:400}
+.qt .qw{display:block;color:#00d4ff;font-size:7px;font-weight:400}
+tbody tr{border-bottom:1px solid #0d1a3066}
+tbody td{padding:4px 5px;text-align:center;color:#c8d4e0}
+tbody td.nm{text-align:left;font-weight:500;color:#e2e8f0;min-width:115px}
+tbody td.nt{color:#8892a4;font-size:9px;width:34px}
+tbody td input{background:transparent;border:none;color:#c8d4e0;font-family:inherit;font-size:11px;width:100%;text-align:center;padding:3px 2px;-webkit-appearance:none}
+tbody td input:focus{outline:none;background:#112240;border-radius:3px;color:#e2e8f0}
+tbody td.nm input{text-align:left}
+.tg{font-weight:800;font-size:12px;background:#00d4ff0a;border-left:1px solid #00d4ff22;min-width:48px}
+.db{background:none;border:none;color:#4a5568;cursor:pointer;font-size:15px;padding:4px 6px;min-width:26px}
+.db:active{color:#ff4d6d}
+tfoot td{background:#0d1a30;padding:6px 5px;font-weight:600;font-size:9px;color:#f0a500;text-align:center;border-top:1px solid #1e3050}
+tfoot td.fl{color:#8892a4;font-size:8px;text-align:left}
+tfoot td.fg-{color:#00d4ff;font-size:11px;background:#00d4ff0a}
+
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}
+@media(max-width:520px){.sg{grid-template-columns:repeat(2,1fr)}}
+.sc{background:#0d1a30;border-radius:7px;padding:12px;text-align:center;border:1px solid}
+.sc.mx{border-color:#0be88144}
+.sc.mn{border-color:#ff4d6d44}
+.sc.av{border-color:#f0a50044}
+.sc.gn{border-color:#a855f744}
+.sv{font-family:Playfair Display,Georgia,serif;font-size:24px;font-weight:700;line-height:1}
+.sc.mx .sv{color:#0be881}
+.sc.mn .sv{color:#ff4d6d}
+.sc.av .sv{color:#f0a500}
+.sc.gn .sv{color:#a855f7}
+.sl{font-size:8px;color:#8892a4;text-transform:uppercase;letter-spacing:.9px;margin-top:4px}
+
+.mr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}
+@media(max-width:520px){.mr{grid-template-columns:1fr}}
+.mi{background:#0d1a30;border-radius:7px;padding:11px;border:1px solid #1e3050}
+.mi h4{font-family:Playfair Display,Georgia,serif;font-size:8px;color:#00d4ff;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px}
+.dr{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.dl{font-size:9px;color:#8892a4;width:58px;flex-shrink:0}
+.bb{flex:1;height:11px;background:#1e3050;border-radius:2px;overflow:hidden}
+.bf{height:100%;border-radius:2px;transition:width .6s ease}
+.dc{font-size:11px;font-weight:700;width:20px;text-align:right;flex-shrink:0}
+
+.cr{padding:0 12px 12px}
+.cc{background:#0d1a30;border-radius:7px;padding:12px;border:1px solid #1e3050}
+.cc h4{font-family:Playfair Display,Georgia,serif;font-size:8px;color:#00d4ff;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.svg-chart{width:100%;height:auto;display:block}
+
+.qba{padding:0 12px 12px}
+.qbi{background:#0d1a30;border-radius:7px;padding:11px;border:1px solid #1e3050}
+.qbi h4{font-family:Playfair Display,Georgia,serif;font-size:8px;color:#f0a500;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.qbs{display:flex;flex-wrap:wrap;gap:5px}
+.qb{border-radius:6px;padding:6px 9px;text-align:center;min-width:58px;border:1px solid}
+.qb-n{font-size:8px;margin-bottom:2px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qb-v{font-family:Playfair Display,Georgia,serif;font-size:12px;font-weight:700}
+.qb-p{font-size:7px;margin-top:1px}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.mc{background:#0d1a30;border:1px solid #00d4ff44;border-radius:10px;padding:20px;width:100%;max-width:500px}
+.mc h3{font-family:Playfair Display,Georgia,serif;color:#00d4ff;font-size:12px;margin-bottom:8px}
+.mc p{font-size:11px;color:#8892a4;margin-bottom:9px;line-height:1.6}
+.mc code{color:#00d4ff}
+.mc textarea{width:100%;background:#091222;border:1px solid #1e3050;border-radius:5px;color:#e2e8f0;padding:9px;font-size:11px;font-family:monospace;min-height:110px}
+.mb{display:flex;gap:8px;margin-top:11px}
+.ok-b{background:linear-gradient(135deg,#f0a500,#cc8800);color:#000;border:none;padding:10px 18px;border-radius:6px;font-weight:700;font-family:Playfair Display,Georgia,serif;font-size:10px}
+.cn-b{background:#1e3050;color:#e2e8f0;border:none;padding:10px 18px;border-radius:6px;font-size:12px}
+
+.print-only{display:none}
+
+@media print{
+@page{size:A4 landscape;margin:0}
+body{background:#fff!important}
+.hdr,.lay,.modal{display:none!important}
+.print-only{display:block!important}
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+/* ═══ PRINT STYLES - FORMAL / OFFICIAL ═══ */
+.print-only{background:#fff;color:#1a1a1a;font-family:‘Times New Roman’,Georgia,serif;font-size:8pt}
+.p-page{width:297mm;height:210mm;background:#fff;padding:7mm 10mm;display:flex;flex-direction:column;page-break-after:always;break-after:page;position:relative;overflow:hidden;box-sizing:border-box}
+.p-page:last-child{page-break-after:auto}
+
+/* Header - classic, restrained */
+.p-hdr{border-bottom:2px solid #1a3a6b;padding-bottom:5px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;flex-shrink:0}
+
+.p-hdr-mid{text-align:left}
+.p-sch{font-family:‘Playfair Display’,Georgia,serif;font-size:12pt;color:#1a3a6b;font-weight:700;letter-spacing:.4px}
+.p-sch-sub{font-family:‘Times New Roman’,Georgia,serif;font-size:7.5pt;color:#555;margin-top:1px;font-style:italic}
+.p-meta{text-align:right;font-size:7pt;color:#333;line-height:1.5}
+.p-meta b{color:#1a3a6b}
+
+.p-ttl{font-family:‘Playfair Display’,Georgia,serif;font-size:12pt;color:#1a1a1a;font-weight:700;text-align:center;padding:3px 0 5px;letter-spacing:1.2px;border-bottom:1px solid #ccc;margin-bottom:5px;flex-shrink:0;text-transform:uppercase}
+
+/* Info chips row */
+.p-info{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:5px;padding:3px 0;border-bottom:1px solid #e5e5e5;flex-shrink:0}
+.p-info-item{font-size:7.5pt;color:#333}
+.p-info-item b{color:#1a3a6b;font-weight:600}
+
+/* Main body grid */
+.p-body{display:grid;grid-template-columns:128mm 1fr;gap:6mm;flex:1;min-height:0;overflow:hidden}
+.p-col{display:flex;flex-direction:column;gap:4px;overflow:hidden;min-height:0}
+
+/* Section labels */
+.p-lbl{font-family:‘Playfair Display’,Georgia,serif;font-size:8.5pt;font-weight:700;color:#1a3a6b;padding:2px 0 3px;border-bottom:1.5px solid #1a3a6b;margin-bottom:2px;letter-spacing:.3px}
+
+/* Stat cards - refined */
+.p-s4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0}
+.p-sc{border:1px solid #ccc;border-radius:3px;padding:4px 4px;text-align:center;background:#fafafa}
+.p-sv{font-family:‘Playfair Display’,Georgia,serif;font-size:13pt;font-weight:700;line-height:1;color:#1a1a1a}
+.p-sl{font-size:6pt;letter-spacing:.3px;margin-top:2px;color:#666;text-transform:uppercase}
+.p-sc.mx{border-top:3px solid #1e6b3c}.p-sc.mx .p-sv{color:#1e6b3c}
+.p-sc.mn{border-top:3px solid #c92238}.p-sc.mn .p-sv{color:#c92238}
+.p-sc.av{border-top:3px solid #b07500}.p-sc.av .p-sv{color:#b07500}
+.p-sc.gn{border-top:3px solid #5b2d8b}.p-sc.gn .p-sv{color:#5b2d8b}
+
+/* Two column containers */
+.p-two{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex-shrink:0}
+.p-box{background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:5px 6px}
+.p-bh{font-family:‘Playfair Display’,Georgia,serif;font-size:7.5pt;font-weight:700;color:#1a3a6b;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:3px;letter-spacing:.2px}
+
+/* Data table */
+.p-tbl{width:100%;border-collapse:collapse}
+.p-tbl th{font-size:6.5pt;color:#555;padding:2px 3px;border-bottom:1.5px solid #999;background:#f0f0f0;text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.p-tbl th:first-child{text-align:left}
+.p-tbl td{font-size:7.5pt;padding:2px 3px;border-bottom:1px solid #e5e5e5;color:#1a1a1a;text-align:center}
+.p-tbl td:first-child{text-align:left;font-weight:500}
+.p-tbl tr:last-child td{border-bottom:none}
+.p-bd{display:inline-block;padding:1px 6px;border-radius:3px;font-weight:700;font-size:7pt}
+
+/* Question summary bubbles */
+.p-qbs{display:flex;flex-wrap:wrap;gap:4px}
+.p-qb{border:1px solid #ccc;border-radius:3px;padding:3px 5px;text-align:center;min-width:52px;background:#fafafa}
+.p-qbn{font-size:5.5pt;color:#555;margin-bottom:1px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-qbv{font-family:‘Playfair Display’,Georgia,serif;font-size:9pt;font-weight:700;color:#1a1a1a}
+.p-qbp{font-size:5.5pt;color:#666;margin-top:1px}
+
+/* Text sections */
+.p-txt{background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:5px 6px;flex:1;min-height:0}
+.p-tl{font-family:‘Playfair Display’,Georgia,serif;font-size:7.5pt;font-weight:700;color:#1a3a6b;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:3px;letter-spacing:.2px}
+.p-txt p{font-size:7.5pt;color:#1a1a1a;line-height:1.45;text-align:justify}
+
+/* Chart wrappers */
+.p-cw{background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px 6px}
+
+/* Signature */
+.p-imz{font-size:7.5pt;color:#333;text-align:right;margin-top:4px;padding-top:4px;border-top:1px solid #ccc;flex-shrink:0;font-family:‘Times New Roman’,Georgia,serif}
+.p-imz b{color:#1a3a6b}
+
+/* Page 2 - Student scores table */
+
+/* Page 2 - flexible height for long student lists, allows natural page breaks */
+.p-page-flex{width:297mm;height:210mm;background:#fff;padding:6mm 8mm;display:block;box-sizing:border-box;overflow:hidden;page-break-after:always;break-after:page}
+.p-page-flex .p-stud-tbl{page-break-inside:auto}
+.p-page-flex .p-stud-tbl thead{display:table-header-group}
+.p-page-flex .p-stud-tbl tfoot{display:table-footer-group}
+.p-page-flex .p-stud-tbl tbody tr{page-break-inside:avoid;break-inside:avoid}
+.p-page2-title{font-family:‘Playfair Display’,Georgia,serif;font-size:10pt;color:#1a1a1a;font-weight:700;text-align:center;padding:2px 0 4px;border-bottom:1px solid #ccc;margin-bottom:4px;letter-spacing:.5px}
+.p-stud-tbl{width:100%;border-collapse:collapse;font-size:7.5pt}
+.p-stud-tbl thead th{background:#1a3a6b;color:#fff;padding:2px 2px;font-weight:600;font-size:6pt;border:1px solid #1a3a6b;text-align:center;letter-spacing:.2px}
+.p-stud-tbl thead th.p-stud-q{min-width:28px}
+.p-stud-tbl thead th.p-stud-q small{display:block;font-size:5pt;color:#cfd8e5;font-weight:400;margin-top:1px}
+.p-stud-tbl tbody td{padding:1px 2px;border:1px solid #d0d0d0;color:#1a1a1a;text-align:center;font-size:6.5pt;line-height:1.1}
+.p-stud-tbl tbody td.p-stud-nm{text-align:left;font-weight:500;padding-left:4px;font-size:6.5pt}
+.p-stud-tbl tbody td.p-stud-no{color:#666;font-size:7pt}
+.p-stud-tbl tbody td.p-stud-gn{font-weight:700;background:#f5f9ff;color:#1a3a6b;font-family:‘Playfair Display’,Georgia,serif;font-size:7.5pt;padding:1px 2px}
+.p-stud-tbl tbody tr:nth-child(even){background:#fafafa}
+.p-stud-tbl tfoot td{background:#e8eef5;padding:2px 2px;font-weight:700;font-size:6.5pt;border:1px solid #b8c4d6;color:#1a3a6b;text-align:center}
+.p-stud-tbl tfoot td.p-stud-lbl{text-align:left;padding-left:6px}
+</style>
+
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-i">📊</div>
+    <div class="hdr-t">SINAV ANALİZ SİSTEMİ<span>SORU BAZLI · AĞIRLIKLI · TEK SAYFA PDF</span></div>
+  </div>
+  <button class="btn-pdf" id="btnPDF" type="button">🖨 YAZDIR</button>
+</header>
+
+<div class="lay">
+
+<aside class="side">
+  <div class="st">Sınav Bilgileri</div>
+  <div class="fg"><label>Okul</label><input id="okul" value="TİCARET VE SANAYİ ODASI ANADOLU LİSESİ"></div>
+  <div class="fg"><label>Öğretmen</label><input id="ogr" value="Serkan Hazır"></div>
+  <div class="fg"><label>Ders</label><input id="ders" value="İNGİLİZCE"></div>
+  <div class="fg"><label>Sınıf</label><input id="sinif" value="9-D"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+    <div class="fg"><label>Dönem</label><select id="donem"><option>1. Dönem</option><option>2. Dönem</option></select></div>
+    <div class="fg"><label>Sınav No</label><select id="sinavno"><option>1. Sınav</option><option>2. Sınav</option><option>3. Sınav</option></select></div>
+  </div>
+  <div class="fg"><label>Tarih</label><input id="tarih" type="date"></div>
+  <hr class="sep">
+
+  <div class="st">Soru Listesi</div>
+  <div class="qh"><span>#</span><span>Soru Adı</span><span>Max</span><span>Ağırlık%</span><span></span></div>
+  <div id="qList"></div>
+  <button class="addq" id="btnAddQ" type="button">+ Soru Ekle</button>
+  <div class="wt"><span>Max: <span id="totalMax" style="color:#f0a500;font-weight:700">0</span> puan</span><span>Ağırlık: <span id="totalWt" class="ok">0%</span></span></div>
+  <hr class="sep">
+
+  <div class="st">Yorum Metinleri</div>
+  <div class="fg"><label>Tedbirler & Yapılacaklar</label><textarea id="tedbirler">Başarının düşük olduğu sorular sınıfta ilan edildi; sınav soruları çözüldü. İlgili konuların tekrarı yapılacak, akran öğrenmesi yöntemi uygulanacak, bireysel geri bildirim verilecektir.</textarea></div>
+  <div class="fg"><label>Sorunlar & Çözümler</label><textarea id="sorunlar">Sınav süresi gözden geçirilecek. Değerlendirme ölçütleri önceden paylaşılacak. Ses ve akustik koşullar iyileştirilecektir.</textarea></div>
+</aside>
+
+<main class="main">
+  <div class="card">
+    <div class="ch">
+      <h3>// ÖĞRENCİ LİSTESİ</h3>
+      <div class="btns">
+        <button class="bs" id="btnAddSt" type="button">+ Öğrenci</button>
+        <button class="bs" id="btnPaste" type="button">📋 Toplu Yapıştır</button>
+      </div>
+    </div>
+    <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><h3>// CANLI ANALİZ</h3></div>
+    <div class="sg">
+      <div class="sc mx"><div class="sv" id="vMax">—</div><div class="sl">En Yüksek</div></div>
+      <div class="sc mn"><div class="sv" id="vMin">—</div><div class="sl">En Düşük</div></div>
+      <div class="sc av"><div class="sv" id="vAvg">—</div><div class="sl">Sınıf Ort.</div></div>
+      <div class="sc gn"><div class="sv" id="vGen">—</div><div class="sl">Genel Ort.</div></div>
+    </div>
+    <div class="mr">
+      <div class="mi"><h4>Puan Dağılımı</h4><div id="distRows"></div></div>
+      <div class="mi"><h4>Geçme / Kalma</h4><div id="passBox"></div></div>
+    </div>
+    <div class="cr">
+      <div class="cc"><h4>Puan Dağılımı Grafiği</h4><div id="chart1"></div></div>
+    </div>
+    <div class="cr">
+      <div class="cc"><h4>Soru Başarı Oranları (%)</h4><div id="chart2"></div></div>
+    </div>
+    <div class="qba">
+      <div class="qbi"><h4>Soru Bazında Sınıf Analizi</h4><div class="qbs" id="qBubbles"></div></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mc">
+    <h3>TOPLU VERİ YAPIŞTIR</h3>
+    <p style="margin-bottom:6px"><b style="color:#e2e8f0">1.</b> Excel/Numbers'ta öğrenci no, ad soyad ve her sorunun puan sütunlarını seçin.<br>
+    <b style="color:#e2e8f0">2.</b> Kopyalayın (⌘C veya Ctrl+C) ve aşağıdaki kutuya yapıştırın.</p>
+    <p style="margin-bottom:6px">Sütun sırası (soldan sağa):<br>
+    <code style="font-size:10px">Numara &nbsp; Ad Soyad &nbsp; S1 &nbsp; S2 &nbsp; S3 &nbsp; ...</code></p>
+    <p style="margin-bottom:8px;font-size:10px;color:#8892a4;font-style:italic">💡 İpucu: Şu an <b style="color:#00d4ff" id="qCountInfo">0</b> soru tanımlı, yani her satırda <b style="color:#00d4ff" id="colCountInfo">2</b> sütun olmalı. Soruları önceden yandaki panelden ekleyin.</p>
+    <textarea id="pasteArea" placeholder="Örnek: &#10;251	Ayşe Yılmaz	5	4	3	8	9	80&#10;264	Mehmet Demir	4	5	5	10	7	70"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:#c8d4e0;cursor:pointer">
+      <input type="checkbox" id="clearFirst" style="width:auto;cursor:pointer;accent-color:#00d4ff">
+      <span>Mevcut öğrenci listesini temizle, sadece yapıştırdıklarımı yükle</span>
+    </label>
+    <div class="mb">
+      <button class="ok-b" id="btnOK" type="button">YÜKLE</button>
+      <button class="cn-b" id="btnCancel" type="button">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div class="print-only" id="printArea"></div>
+
+<script>
+// ═══ DATA ═══
+var qs = [
+  {n:"Reading Writing S1", max:5,  w:12.5},
+  {n:"Reading Writing S2", max:5,  w:12.5},
+  {n:"Reading Writing S3", max:5,  w:12.5},
+  {n:"Reading Writing S4", max:5,  w:12.5},
+  {n:"Listening S1",       max:10, w:12.5},
+  {n:"Listening S2",       max:10, w:12.5},
+  {n:"Speaking",           max:100,w:25}
+];
+var studs = [
+  {no:251, name:"CEREN ERGÜN",      sc:[5,4,5,3,10,8,80]},
+  {no:264, name:"ELİF TETİK",       sc:[4,3,4,4,8,7,55]},
+  {no:304, name:"AZRA GÜNÜLDES",    sc:[3,3,4,2,9,6,65]},
+  {no:417, name:"SUDE NUR GÜR",     sc:[5,5,5,5,10,10,100]},
+  {no:473, name:"ERAY ERDOĞAN",     sc:[4,4,3,3,10,7,60]},
+  {no:518, name:"ÜMMÜGÜLSÜM ELMAS", sc:[3,4,4,3,10,8,75]},
+  {no:591, name:"ECRİN TÜRKSEN",    sc:[5,5,4,5,10,9,80]}
+];
+var DPAL = ["#ff4d6d","#ff9f43","#ffd32a","#0be881","#00d4ff"];
+
+// ═══ HELPERS ═══
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function $(id){return document.getElementById(id)}
+
+// ═══ SIDEBAR QUESTION LIST ═══
+function renderQList(){
+  var list = $("qList");
+  var html = "";
+  for(var i=0; i<qs.length; i++){
+    var q = qs[i];
+    html += '<div class="qr">'
+      + '<span class="qn">'+(i+1)+'</span>'
+      + '<input data-i="'+i+'" data-f="n" value="'+esc(q.n)+'">'
+      + '<input type="number" min="1" data-i="'+i+'" data-f="max" value="'+q.max+'">'
+      + '<input type="number" min="0" max="100" step="0.5" data-i="'+i+'" data-f="w" value="'+q.w+'">'
+      + '<button class="qdel" type="button" data-del="'+i+'">×</button>'
+      + '</div>';
+  }
+  list.innerHTML = html;
+  updateWT();
+}
+
+function onQChange(e){
+  var t = e.target;
+  var i = parseInt(t.getAttribute("data-i"), 10);
+  var f = t.getAttribute("data-f");
+  if(isNaN(i) || !f) return;
+  if(f === "n"){ qs[i].n = t.value; renderTable(); refresh(); }
+  else if(f === "max"){ qs[i].max = Math.max(1, parseFloat(t.value) || 1); renderTable(); refresh(); }
+  else if(f === "w"){ qs[i].w = parseFloat(t.value) || 0; updateWT(); refresh(); }
+}
+
+function onQDel(e){
+  var t = e.target;
+  var idx = t.getAttribute("data-del");
+  if(idx === null) return;
+  var i = parseInt(idx, 10);
+  if(qs.length <= 1) return;
+  qs.splice(i, 1);
+  for(var j=0; j<studs.length; j++) studs[j].sc.splice(i, 1);
+  renderQList(); renderTable(); refresh();
+}
+
+function addQ(){
+  qs.push({n:"Soru "+(qs.length+1), max:10, w:0});
+  for(var i=0; i<studs.length; i++) studs[i].sc.push(0);
+  renderQList(); renderTable(); refresh();
+}
+
+function updateWT(){
+  var tot = 0, mx = 0;
+  for(var i=0; i<qs.length; i++){ tot += (parseFloat(qs[i].w) || 0); mx += (parseFloat(qs[i].max) || 0); }
+  $("totalMax").textContent = mx;
+  var el = $("totalWt");
+  el.textContent = tot.toFixed(1) + "%";
+  el.className = Math.abs(tot - 100) < 0.01 ? "ok" : "err";
+}
+
+// ═══ STUDENT TABLE ═══
+function genNote(sc){
+  var t = 0;
+  for(var i=0; i<qs.length; i++){
+    var s = Math.min(parseFloat(sc[i]) || 0, qs[i].max);
+    t += (s / qs[i].max) * (parseFloat(qs[i].w) || 0);
+  }
+  return +t.toFixed(2);
+}
+
+function tColor(v){
+  if(v >= 85) return "#0be881";
+  if(v >= 70) return "#2dd4bf";
+  if(v >= 50) return "#ffd32a";
+  if(v > 0) return "#ff4d6d";
+  return "#4a5568";
+}
+
+function renderTable(){
+  var th = '<tr><th style="width:34px">No</th><th style="text-align:left;min-width:115px">Ad Soyad</th>';
+  for(var i=0; i<qs.length; i++){
+    th += '<th class="qt">'+esc(qs[i].n)+'<span class="qm">Max '+qs[i].max+'</span><span class="qw">%'+qs[i].w+'</span></th>';
+  }
+  th += '<th style="color:#00d4ff;background:#00d4ff0a;min-width:48px">Not</th><th style="width:26px"></th></tr>';
+  $("th").innerHTML = th;
+
+  var tb = $("tb");
+  if(!studs.length){
+    tb.innerHTML = '<tr><td colspan="'+(qs.length+4)+'" style="text-align:center;padding:24px;color:#8892a4;font-style:italic">Öğrenci eklenmedi</td></tr>';
+    renderFoot();
+    return;
+  }
+
+  var rows = "";
+  for(var si=0; si<studs.length; si++){
+    var st = studs[si];
+    var gn = genNote(st.sc);
+    var row = '<tr>'
+      + '<td class="nt"><input data-si="'+si+'" data-sf="no" value="'+esc(st.no||"")+'" style="width:30px"></td>'
+      + '<td class="nm"><input data-si="'+si+'" data-sf="name" value="'+esc(st.name||"")+'"></td>';
+    for(var qi=0; qi<qs.length; qi++){
+      var v = (st.sc[qi] === undefined || st.sc[qi] === "") ? "" : st.sc[qi];
+      var bg = "";
+      if(v !== "" && !isNaN(v)){
+        if(+v >= qs[qi].max) bg = "background:#0be8810a";
+        else if(+v === 0) bg = "background:#ff4d6d08";
+      }
+      row += '<td style="'+bg+'"><input type="number" min="0" max="'+qs[qi].max+'" data-si="'+si+'" data-qi="'+qi+'" value="'+v+'"></td>';
+    }
+    row += '<td class="tg" style="color:'+tColor(gn)+'">'+(gn || "—")+'</td>'
+         + '<td><button class="db" type="button" data-stdel="'+si+'">×</button></td></tr>';
+    rows += row;
+  }
+  tb.innerHTML = rows;
+  renderFoot();
+}
+
+function onStInput(e){
+  var t = e.target;
+  if(t.hasAttribute("data-sf")){
+    var si = parseInt(t.getAttribute("data-si"), 10);
+    var f = t.getAttribute("data-sf");
+    if(f === "no") studs[si].no = t.value;
+    else if(f === "name"){ studs[si].name = t.value; refresh(); }
+  }
+  else if(t.hasAttribute("data-qi")){
+    var si2 = parseInt(t.getAttribute("data-si"), 10);
+    var qi = parseInt(t.getAttribute("data-qi"), 10);
+    studs[si2].sc[qi] = t.value === "" ? "" : parseFloat(t.value) || 0;
+    // update row total
+    var tds = t.closest("tr").querySelectorAll("td.tg");
+    if(tds.length){
+      var gn = genNote(studs[si2].sc);
+      tds[0].textContent = gn || "—";
+      tds[0].style.color = tColor(gn);
+    }
+    renderFoot();
+    refresh();
+  }
+}
+
+function onStDel(e){
+  var t = e.target;
+  var idx = t.getAttribute("data-stdel");
+  if(idx === null) return;
+  studs.splice(parseInt(idx, 10), 1);
+  renderTable(); refresh();
+}
+
+function addStudent(){
+  var sc = [];
+  for(var i=0; i<qs.length; i++) sc.push(0);
+  studs.push({no:"", name:"", sc:sc});
+  renderTable(); refresh();
+}
+
+function renderFoot(){
+  var qA = [];
+  for(var qi=0; qi<qs.length; qi++){
+    var sum = 0, cnt = 0;
+    for(var si=0; si<studs.length; si++){
+      var v = studs[si].sc[qi];
+      if(v !== "" && v !== undefined && !isNaN(v)){ sum += (+v); cnt++; }
+    }
+    qA.push(cnt ? (sum/cnt).toFixed(1) : "");
+  }
+  var tots = [];
+  for(var s=0; s<studs.length; s++){ var g = genNote(studs[s].sc); if(g > 0) tots.push(g); }
+  var ga = tots.length ? (tots.reduce(function(a,b){return a+b},0)/tots.length).toFixed(2) : "";
+
+  var cells = '<td class="fl" colspan="2">Sınıf Ort.</td>';
+  for(var x=0; x<qA.length; x++) cells += '<td style="font-size:8px;color:#8892a4">'+qA[x]+'</td>';
+  cells += '<td class="fg-">'+ga+'</td><td></td>';
+  $("tf").innerHTML = "<tr>"+cells+"</tr>";
+}
+
+// ═══ STATS ═══
+function getStats(){
+  var tots = [];
+  for(var i=0; i<studs.length; i++){ var g = genNote(studs[i].sc); if(g > 0) tots.push(g); }
+  if(!tots.length) return null;
+  var sum = 0;
+  for(var k=0; k<tots.length; k++) sum += tots[k];
+  var avg = +(sum/tots.length).toFixed(2);
+
+  var qA = [];
+  for(var qi=0; qi<qs.length; qi++){
+    var qsum = 0, qcnt = 0;
+    for(var si=0; si<studs.length; si++){
+      var v = studs[si].sc[qi];
+      if(v !== "" && v !== undefined && !isNaN(v)){ qsum += (+v); qcnt++; }
+    }
+    qA.push(qcnt ? +(qsum/qcnt).toFixed(2) : null);
+  }
+
+  var d = [0,0,0,0,0];
+  var pass = 0, fail = 0;
+  for(var t=0; t<tots.length; t++){
+    var v = tots[t];
+    if(v < 50){ d[0]++; fail++; }
+    else if(v < 60){ d[1]++; pass++; }
+    else if(v < 70){ d[2]++; pass++; }
+    else if(v < 85){ d[3]++; pass++; }
+    else{ d[4]++; pass++; }
+  }
+
+  return {
+    max: Math.max.apply(null, tots),
+    min: Math.min.apply(null, tots),
+    avg: avg, gen: avg, cnt: tots.length,
+    pass: pass, fail: fail,
+    d: d, qA: qA
+  };
+}
+
+function refresh(){
+  var s = getStats();
+  $("vMax").textContent = s ? s.max : "—";
+  $("vMin").textContent = s ? s.min : "—";
+  $("vAvg").textContent = s ? s.avg : "—";
+  $("vGen").textContent = s ? s.gen : "—";
+  renderDist(s); renderPass(s); renderQBubbles(s);
+  renderChart1(s); renderChart2(s);
+}
+
+function renderDist(s){
+  var el = $("distRows");
+  if(!s){ el.innerHTML = '<p style="color:#8892a4;font-size:10px">Veri yok</p>'; return; }
+  var L = ["0-49","50-59","60-69","70-84","85-100"];
+  var h = "";
+  for(var i=0; i<5; i++){
+    var pct = s.cnt ? (s.d[i]/s.cnt*100) : 0;
+    h += '<div class="dr"><span class="dl">'+L[i]+'</span>'
+       + '<div class="bb"><div class="bf" style="width:'+pct+'%;background:'+DPAL[i]+'"></div></div>'
+       + '<span class="dc" style="color:'+DPAL[i]+'">'+s.d[i]+'</span></div>';
+  }
+  el.innerHTML = h;
+}
+
+function renderPass(s){
+  var el = $("passBox");
+  if(!s){ el.innerHTML = '<p style="color:#8892a4;font-size:10px">Veri yok</p>'; return; }
+  var pct = s.cnt ? (s.pass/s.cnt*100).toFixed(0) : 0;
+  el.innerHTML =
+    '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:#0be881;font-size:12px;font-weight:600">✓ Geçen</span><span style="color:#0be881;font-family:Playfair Display,Georgia,serif;font-size:18px;font-weight:700">'+s.pass+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:#ff4d6d;font-size:12px;font-weight:600">✗ Kalan</span><span style="color:#ff4d6d;font-family:Playfair Display,Georgia,serif;font-size:18px;font-weight:700">'+s.fail+'</span></div>'
+  + '<div style="background:#1e3050;border-radius:3px;height:8px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#0be881,#2dd4bf);border-radius:3px"></div></div>'
+  + '<div style="text-align:center;font-size:9px;color:#8892a4;margin-top:5px;font-family:Playfair Display,Georgia,serif">BAŞARI %'+pct+'</div>';
+}
+
+function renderQBubbles(s){
+  var el = $("qBubbles");
+  if(!s){ el.innerHTML = ""; return; }
+  var h = "";
+  for(var i=0; i<qs.length; i++){
+    var avg = s.qA[i];
+    var pct = avg !== null ? +(avg/qs[i].max*100).toFixed(0) : null;
+    var col, bg;
+    if(pct === null){ col = "#4a5568"; bg = "#0d1a30"; }
+    else if(pct >= 80){ col = "#0be881"; bg = "#0be8810d"; }
+    else if(pct >= 60){ col = "#ffd32a"; bg = "#ffd32a0d"; }
+    else if(pct >= 40){ col = "#ff9f43"; bg = "#ff9f430d"; }
+    else { col = "#ff4d6d"; bg = "#ff4d6d0d"; }
+    h += '<div class="qb" style="background:'+bg+';border-color:'+col+'33">'
+       + '<div class="qb-n" style="color:'+col+'99" title="'+esc(qs[i].n)+'">'+esc(qs[i].n)+'</div>'
+       + '<div class="qb-v" style="color:'+col+'">'+(avg !== null ? avg : "—")+'</div>'
+       + '<div class="qb-p" style="color:'+col+'88">%'+(pct !== null ? pct : "?")+' /'+qs[i].max+'</div>'
+       + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+// ═══ SVG CHARTS (no CDN dependency) ═══
+function svgBarChart(data, labels, colors, yMax, suffix, rotateLabels){
+  var w = 520, h = 200;
+  var padL = 35, padR = 10, padT = 12, padB = rotateLabels ? 60 : 32;
+  var cw = w - padL - padR;
+  var ch = h - padT - padB;
+  var n = data.length;
+  var barW = cw / n * 0.65;
+  var gap = cw / n * 0.35;
+  var maxV = yMax || Math.max.apply(null, data.concat([1])) * 1.15;
+  if(maxV <= 0) maxV = 1;
+
+  var svg = '<svg class="svg-chart" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">';
+
+  // grid lines (4 horizontal lines)
+  for(var g=0; g<=4; g++){
+    var y = padT + ch * g / 4;
+    var val = (maxV * (4-g) / 4).toFixed(yMax===100 ? 0 : 1);
+    svg += '<line x1="'+padL+'" y1="'+y+'" x2="'+(w-padR)+'" y2="'+y+'" stroke="#1e305055" stroke-width="1"/>';
+    svg += '<text x="'+(padL-5)+'" y="'+(y+3)+'" fill="#8892a4" font-size="8" text-anchor="end" font-family="Inter">'+val+(suffix||"")+'</text>';
+  }
+
+  // gradient defs
+  svg += '<defs>';
+  for(var ci=0; ci<colors.length; ci++){
+    svg += '<linearGradient id="g'+ci+'" x1="0%" y1="0%" x2="0%" y2="100%">'
+         + '<stop offset="0%" stop-color="'+colors[ci]+'"/>'
+         + '<stop offset="100%" stop-color="'+colors[ci]+'" stop-opacity="0.3"/>'
+         + '</linearGradient>';
+  }
+  svg += '</defs>';
+
+  // bars
+  for(var i=0; i<n; i++){
+    var v = data[i] || 0;
+    var bh = (v / maxV) * ch;
+    var x = padL + (cw/n)*i + gap/2;
+    var y2 = padT + ch - bh;
+    var col = colors[i % colors.length];
+
+    svg += '<rect x="'+x+'" y="'+y2+'" width="'+barW+'" height="'+bh+'" fill="url(#g'+(i % colors.length)+')" rx="3" ry="3"/>';
+    // glow
+    svg += '<rect x="'+x+'" y="'+y2+'" width="'+barW+'" height="3" fill="'+col+'" rx="1.5" opacity="0.8"/>';
+    // value label
+    svg += '<text x="'+(x+barW/2)+'" y="'+(y2-4)+'" fill="#e2e8f0" font-size="9" text-anchor="middle" font-family="Playfair Display, Georgia, serif">'+v+(suffix||"")+'</text>';
+    // x axis label
+    var lx = x + barW/2;
+    var ly = padT + ch + 14;
+    var label = labels[i];
+    if(label.length > 14) label = label.substring(0, 13) + "...";
+    if(rotateLabels){
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="#8892a4" font-size="8" text-anchor="end" font-family="Inter" transform="rotate(-30 '+lx+' '+ly+')">'+esc(label)+'</text>';
+    } else {
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="#8892a4" font-size="9" text-anchor="middle" font-family="Inter">'+esc(label)+'</text>';
+    }
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+function renderChart1(s){
+  var data = s ? s.d : [0,0,0,0,0];
+  var labels = ["0-49","50-59","60-69","70-84","85-100"];
+  $("chart1").innerHTML = svgBarChart(data, labels, DPAL, 0, "", false);
+}
+
+function renderChart2(s){
+  var data = [], colors = [], labels = [];
+  for(var i=0; i<qs.length; i++){
+    var avg = s ? s.qA[i] : null;
+    var pct = avg !== null ? +(avg/qs[i].max*100).toFixed(1) : 0;
+    data.push(pct);
+    labels.push(qs[i].n);
+    colors.push(pct >= 80 ? "#0be881" : pct >= 60 ? "#ffd32a" : pct >= 40 ? "#ff9f43" : "#ff4d6d");
+  }
+  $("chart2").innerHTML = svgBarChart(data, labels, colors, 100, "%", qs.length > 4);
+}
+
+// ═══ PASTE MODAL ═══
+
+function closeModal(){ $("modal").classList.remove("show"); }
+function processPaste(){
+  var raw = $("pasteArea").value.trim();
+  if(!raw){ alert("Lütfen önce Excel'den veri yapıştırın."); return; }
+
+  // Clear existing if checkbox is checked
+  if($("clearFirst") && $("clearFirst").checked){
+    studs = [];
+  }
+
+  var rows = raw.split(/\r?\n/);
+  var addedCount = 0;
+  var skippedCount = 0;
+
+  for(var r=0; r<rows.length; r++){
+    var line = rows[r].trim();
+    if(!line) continue;
+
+    // Try tab first (Excel default), then multiple spaces, then semicolon/comma
+    var cols;
+    if(line.indexOf("\t") !== -1) cols = line.split("\t");
+    else if(line.indexOf(";") !== -1) cols = line.split(";");
+    else cols = line.split(/\s{2,}/);  // 2+ spaces
+
+    if(cols.length < 2){ skippedCount++; continue; }
+
+    var sc = [];
+    for(var i=0; i<qs.length; i++){
+      var v = cols[i+2];
+      if(v !== undefined && v !== null){
+        v = String(v).trim().replace(",", ".");
+        sc.push(v === "" ? 0 : (parseFloat(v) || 0));
+      } else {
+        sc.push(0);
+      }
+    }
+
+    studs.push({
+      no: String(cols[0]||"").trim(),
+      name: String(cols[1]||"").trim(),
+      sc: sc
+    });
+    addedCount++;
+  }
+
+  closeModal();
+  $("pasteArea").value = "";
+  if($("clearFirst")) $("clearFirst").checked = false;
+  renderTable(); refresh();
+
+  var msg = addedCount + " öğrenci yüklendi.";
+  if(skippedCount > 0) msg += " (" + skippedCount + " geçersiz satır atlandı)";
+  setTimeout(function(){ alert(msg); }, 100);
+}
+
+// Update info text in modal when opened
+function showPaste(){
+  $("modal").classList.add("show");
+  if($("qCountInfo")) $("qCountInfo").textContent = qs.length;
+  if($("colCountInfo")) $("colCountInfo").textContent = (qs.length + 2);
+}
+
+// ═══ PRINT ═══
+function buildPrint(){
+  var s = getStats();
+  if(!s){ alert("Önce öğrenci verisi giriniz."); return; }
+
+  var tarihEl = $("tarih");
+  var tarih = tarihEl.value ? new Date(tarihEl.value).toLocaleDateString("tr-TR") : "";
+
+  // Print charts (white background, refined)
+  var chart1 = printChartSVG(s.d, ["0-49","50-59","60-69","70-84","85-100"],
+    ["#c92238","#d97706","#b07500","#1e6b3c","#1a3a6b"], 0, "", false);
+  var qPcts = [], qLabels = [], qCols = [];
+  for(var i=0; i<qs.length; i++){
+    var avg = s.qA[i];
+    var pct = avg !== null ? +(avg/qs[i].max*100).toFixed(1) : 0;
+    qPcts.push(pct); qLabels.push(qs[i].n);
+    qCols.push(pct >= 80 ? "#1e6b3c" : pct >= 60 ? "#b07500" : pct >= 40 ? "#d97706" : "#c92238");
+  }
+  var chart2 = printChartSVG(qPcts, qLabels, qCols, 100, "%", qs.length > 4);
+
+  // Distribution table
+  var distRows = "";
+  var dL = ["0-49","50-59","60-69","70-84","85-100"];
+  var dC = [["#c92238","#fce8ea"],["#d97706","#fdf0e0"],["#b07500","#fdf7e0"],["#1e6b3c","#e5f3ea"],["#1a3a6b","#e8eef5"]];
+  for(var j=0; j<5; j++){
+    distRows += '<tr><td><span class="p-bd" style="background:'+dC[j][1]+';color:'+dC[j][0]+'">'+dL[j]+'</span></td>'
+      + '<td style="color:'+dC[j][0]+';font-weight:700;font-family:Playfair Display,Georgia,serif">'+s.d[j]+'</td>'
+      + '<td>'+(s.cnt ? (s.d[j]/s.cnt*100).toFixed(0) : 0)+'%</td></tr>';
+  }
+
+  // Question bubbles
+  var qBubs = "";
+  for(var k=0; k<qs.length; k++){
+    var a = s.qA[k];
+    var p = a !== null ? +(a/qs[k].max*100).toFixed(0) : null;
+    var col;
+    if(p === null) col = "#888";
+    else if(p >= 80) col = "#1e6b3c";
+    else if(p >= 60) col = "#b07500";
+    else if(p >= 40) col = "#d97706";
+    else col = "#c92238";
+    qBubs += '<div class="p-qb" style="border-top:2px solid '+col+'">'
+      + '<div class="p-qbn">'+esc(qs[k].n)+'</div>'
+      + '<div class="p-qbv" style="color:'+col+'">'+(a !== null ? a : "—")+'</div>'
+      + '<div class="p-qbp">%'+(p !== null ? p : "?")+' · Max '+qs[k].max+' · Ağırlık %'+qs[k].w+'</div>'
+      + '</div>';
+  }
+
+  // Weak questions text
+  var weakQs = [];
+  for(var w2=0; w2<qs.length; w2++){ if(qPcts[w2] < 50) weakQs.push(qs[w2].n); }
+  var anl = weakQs.length
+    ? 'Başarı oranı %50 altında kalan sorular: <b>'+weakQs.join(", ")+'</b>. Bu konulara ait dersler yeniden işlenecek; sınıf içi tekrar ve bireysel destek sağlanacaktır.'
+    : "Tüm sorularda sınıf başarı oranı %50 ve üzerindedir.";
+
+  var pct100 = s.cnt ? (s.pass/s.cnt*100).toFixed(0) : 0;
+
+  // ═══ PAGE 1 — ANALYSIS REPORT ═══
+  var page1 = '<div class="p-page">'
+    + '<div class="p-hdr">'
+      + '<div class="p-hdr-mid">'
+        + '<div class="p-sch">'+esc($("okul").value)+'</div>'
+        + '<div class="p-sch-sub">'+esc($("ders").value)+' Dersi · '+esc($("sinif").value)+' Sınıfı · '+esc($("donem").value)+' · '+esc($("sinavno").value)+'</div>'
+      + '</div>'
+      + '<div class="p-meta"><b>Öğretmen:</b> '+esc($("ogr").value)+'<br><b>Tarih:</b> '+tarih+'</div>'
+    + '</div>'
+    + '<div class="p-ttl">Sınav Analiz Raporu</div>'
+    + '<div class="p-info">'
+      + '<div class="p-info-item"><b>Toplam Öğrenci:</b> '+s.cnt+'</div>'
+      + '<div class="p-info-item"><b>Soru Sayısı:</b> '+qs.length+'</div>'
+      + '<div class="p-info-item"><b>Geçen:</b> '+s.pass+'</div>'
+      + '<div class="p-info-item"><b>Kalan:</b> '+s.fail+'</div>'
+      + '<div class="p-info-item"><b>Başarı Oranı:</b> %'+pct100+'</div>'
+    + '</div>'
+    + '<div class="p-body">'
+    + '<div class="p-col">'
+      + '<div class="p-lbl">I. Temel İstatistikler</div>'
+      + '<div class="p-s4">'
+        + '<div class="p-sc mx"><div class="p-sv">'+s.max+'</div><div class="p-sl">En Yüksek</div></div>'
+        + '<div class="p-sc mn"><div class="p-sv">'+s.min+'</div><div class="p-sl">En Düşük</div></div>'
+        + '<div class="p-sc av"><div class="p-sv">'+s.avg+'</div><div class="p-sl">Sınıf Ort.</div></div>'
+        + '<div class="p-sc gn"><div class="p-sv">'+s.gen+'</div><div class="p-sl">Genel Ort.</div></div>'
+      + '</div>'
+      + '<div class="p-lbl" style="margin-top:4px">II. Puan Dağılımı ve Geçme Durumu</div>'
+      + '<div class="p-two">'
+        + '<div class="p-box"><div class="p-bh">Puan Aralıkları</div>'
+          + '<table class="p-tbl"><tr><th>Aralık</th><th>Sayı</th><th>Oran</th></tr>'+distRows+'</table></div>'
+        + '<div class="p-box"><div class="p-bh">Geçme / Kalma Durumu</div>'
+          + '<div style="padding:3px 0">'
+          + '<div style="display:flex;justify-content:space-between;margin-bottom:5px;padding:3px 0;border-bottom:1px solid #e5e5e5"><span style="color:#1e6b3c;font-weight:600;font-size:8pt">Geçen Öğrenci (≥50)</span><span style="color:#1e6b3c;font-family:Playfair Display,Georgia,serif;font-size:11pt;font-weight:700">'+s.pass+'</span></div>'
+          + '<div style="display:flex;justify-content:space-between;margin-bottom:7px;padding:3px 0"><span style="color:#c92238;font-weight:600;font-size:8pt">Kalan Öğrenci (<50)</span><span style="color:#c92238;font-family:Playfair Display,Georgia,serif;font-size:11pt;font-weight:700">'+s.fail+'</span></div>'
+          + '<div style="background:#e5e5e5;border-radius:2px;height:8px;overflow:hidden;border:1px solid #ccc"><div style="height:100%;width:'+pct100+'%;background:#1e6b3c"></div></div>'
+          + '<div style="text-align:center;font-size:7pt;color:#555;margin-top:4px;font-family:Playfair Display,Georgia,serif;letter-spacing:.3px">GENEL BAŞARI ORANI: %'+pct100+'</div>'
+          + '</div></div>'
+      + '</div>'
+      + '<div class="p-lbl" style="margin-top:4px">III. Soru Bazında Başarı Özeti</div>'
+      + '<div class="p-qbs">'+qBubs+'</div>'
+      + '<div class="p-txt"><div class="p-tl">IV. Sınıf Genelinde Anlaşılmadığı Tespit Edilen Konular</div><p>'+anl+'</p></div>'
+    + '</div>'
+    + '<div class="p-col">'
+      + '<div class="p-cw"><div class="p-bh">Puan Dağılımı Grafiği</div>'+chart1+'</div>'
+      + '<div class="p-cw"><div class="p-bh">Soru Başarı Oranları (%)</div>'+chart2+'</div>'
+      + '<div class="p-txt" style="flex:1.2"><div class="p-tl">V. Başarının Artırılması İçin Alınacak Tedbirler</div><p>'+esc($("tedbirler").value).replace(/\n/g,"<br>")+'</p></div>'
+      + '<div class="p-txt"><div class="p-tl">VI. Ortak Sınav Sorunları ve Çözüm Önerileri</div><p>'+esc($("sorunlar").value).replace(/\n/g,"<br>")+'</p></div>'
+      + '<div class="p-imz">Hazırlayan: <b>'+esc($("ogr").value)+'</b> &nbsp;&nbsp; İmza: ______________________ &nbsp;&nbsp; Tarih: '+tarih+'</div>'
+    + '</div>'
+    + '</div></div>';
+
+  // ═══ PAGE 2 — STUDENT SCORES TABLE ═══
+  var sHeader1 = '<th rowspan="2" style="min-width:24px">No</th><th rowspan="2" style="text-align:left;min-width:110px">Öğrenci Adı Soyadı</th>';
+  for(var i2=0; i2<qs.length; i2++){
+    sHeader1 += '<th class="p-stud-q">'+esc(qs[i2].n)+'<small>Max '+qs[i2].max+' · %'+qs[i2].w+'</small></th>';
+  }
+  sHeader1 += '<th rowspan="2" style="min-width:42px;background:#0f2952">Genel<br>Not</th>';
+
+  var sRows = "";
+  // Sort students by genel not descending
+  var sorted = studs.slice().map(function(st,idx){return {st:st, gn:genNote(st.sc), idx:idx}});
+  sorted.sort(function(a,b){return b.gn - a.gn});
+
+  for(var sI=0; sI<sorted.length; sI++){
+    var st = sorted[sI].st;
+    var gn = sorted[sI].gn;
+    var row = '<tr>'
+      + '<td class="p-stud-no">'+esc(st.no||"")+'</td>'
+      + '<td class="p-stud-nm">'+esc(st.name||"")+'</td>';
+    for(var qi2=0; qi2<qs.length; qi2++){
+      var v = st.sc[qi2];
+      var dispV = (v === "" || v === undefined) ? "—" : v;
+      var cellColor = "";
+      if(v !== "" && v !== undefined && !isNaN(v)){
+        if(+v >= qs[qi2].max) cellColor = "background:#e5f3ea;color:#1e6b3c;font-weight:600";
+        else if(+v === 0) cellColor = "background:#fce8ea;color:#c92238";
+      }
+      row += '<td style="'+cellColor+'">'+dispV+'</td>';
+    }
+    row += '<td class="p-stud-gn">'+(gn || "—")+'</td></tr>';
+    sRows += row;
+  }
+
+  // Footer row - class averages per question
+  var sFoot = '<td class="p-stud-lbl" colspan="2">SINIF ORTALAMASI</td>';
+  for(var qi3=0; qi3<qs.length; qi3++){
+    var sum=0, cnt=0;
+    for(var si2=0; si2<studs.length; si2++){
+      var vv = studs[si2].sc[qi3];
+      if(vv !== "" && vv !== undefined && !isNaN(vv)){ sum += (+vv); cnt++; }
+    }
+    var avgQ = cnt ? (sum/cnt).toFixed(1) : "—";
+    sFoot += '<td>'+avgQ+'</td>';
+  }
+  sFoot += '<td style="background:#cfdeef;color:#1a3a6b;font-size:9pt">'+s.avg+'</td>';
+
+  var page2 = '<div class="p-page-flex">'
+    + '<div class="p-hdr">'
+      + '<div class="p-hdr-mid">'
+        + '<div class="p-sch">'+esc($("okul").value)+'</div>'
+        + '<div class="p-sch-sub">'+esc($("ders").value)+' Dersi · '+esc($("sinif").value)+' Sınıfı · '+esc($("donem").value)+' · '+esc($("sinavno").value)+'</div>'
+      + '</div>'
+      + '<div class="p-meta"><b>Öğretmen:</b> '+esc($("ogr").value)+'<br><b>Tarih:</b> '+tarih+'</div>'
+    + '</div>'
+    + '<div class="p-page2-title">Öğrenci Soru Puanları Detay Tablosu</div>'
+    + '<div style="font-size:6.5pt;color:#777;text-align:center;margin-bottom:4px;font-style:italic">Tablo, genel not sırasına göre (yüksekten düşüğe) düzenlenmiştir.</div>'
+    + '<table class="p-stud-tbl">'
+      + '<thead><tr>'+sHeader1+'</tr></thead>'
+      + '<tbody>'+sRows+'</tbody>'
+      + '<tfoot><tr>'+sFoot+'</tr></tfoot>'
+    + '</table>'
+    + '<div class="p-imz" style="margin-top:6px">Hazırlayan: <b>'+esc($("ogr").value)+'</b> &nbsp;&nbsp; İmza: ______________________ &nbsp;&nbsp; Tarih: '+tarih+'</div>'
+    + '</div>';
+
+  $("printArea").innerHTML = page1 + page2;
+  setTimeout(function(){ window.print(); }, 250);
+}
+
+function printChartSVG(data, labels, colors, yMax, suffix, rotateLabels){
+  var w = 480, h = 155;
+  var padL = 34, padR = 8, padT = 12, padB = rotateLabels ? 55 : 28;
+  var cw = w - padL - padR;
+  var ch = h - padT - padB;
+  var n = data.length;
+  var barW = cw / n * 0.60;
+  var gap = cw / n * 0.40;
+  var maxV = yMax || Math.max.apply(null, data.concat([1])) * 1.15;
+  if(maxV <= 0) maxV = 1;
+  var svg = '<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">';
+
+  // horizontal grid + y labels
+  for(var g=0; g<=4; g++){
+    var y = padT + ch * g / 4;
+    var val = (maxV * (4-g) / 4).toFixed(yMax===100 ? 0 : 1);
+    svg += '<line x1="'+padL+'" y1="'+y+'" x2="'+(w-padR)+'" y2="'+y+'" stroke="#ddd" stroke-width="0.6"/>';
+    svg += '<text x="'+(padL-4)+'" y="'+(y+3)+'" fill="#777" font-size="7" text-anchor="end" font-family="Times New Roman, serif">'+val+(suffix||"")+'</text>';
+  }
+  // baseline
+  svg += '<line x1="'+padL+'" y1="'+(padT+ch)+'" x2="'+(w-padR)+'" y2="'+(padT+ch)+'" stroke="#666" stroke-width="1"/>';
+
+  for(var i=0; i<n; i++){
+    var v = data[i] || 0;
+    var bh = (v / maxV) * ch;
+    var x = padL + (cw/n)*i + gap/2;
+    var y2 = padT + ch - bh;
+    var col = colors[i % colors.length];
+
+    // solid bar with slight darker border for print clarity
+    svg += '<rect x="'+x+'" y="'+y2+'" width="'+barW+'" height="'+bh+'" fill="'+col+'" stroke="'+col+'" stroke-width="0.5" rx="1"/>';
+    // value label on top
+    svg += '<text x="'+(x+barW/2)+'" y="'+(y2-4)+'" fill="#1a1a1a" font-size="8" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700">'+v+(suffix||"")+'</text>';
+
+    var lx = x + barW/2;
+    var ly = padT + ch + 12;
+    var lbl = labels[i];
+    if(lbl.length > 14) lbl = lbl.substring(0,13)+"...";
+    if(rotateLabels){
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="#444" font-size="7" text-anchor="end" font-family="Times New Roman, serif" transform="rotate(-30 '+lx+' '+ly+')">'+esc(lbl)+'</text>';
+    } else {
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="#444" font-size="8" text-anchor="middle" font-family="Times New Roman, serif">'+esc(lbl)+'</text>';
+    }
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+// ═══ INITIALIZATION ═══
+function init(){
+  try{
+    $("tarih").value = new Date().toISOString().split("T")[0];
+
+    // Static button event listeners
+    $("btnAddQ").addEventListener("click", addQ);
+    $("btnAddSt").addEventListener("click", addStudent);
+    $("btnPaste").addEventListener("click", showPaste);
+    $("btnPDF").addEventListener("click", buildPrint);
+    $("btnOK").addEventListener("click", processPaste);
+    $("btnCancel").addEventListener("click", closeModal);
+
+    // Sidebar input delegation
+    $("qList").addEventListener("input", onQChange);
+    $("qList").addEventListener("click", function(e){
+      if(e.target && e.target.hasAttribute("data-del")) onQDel(e);
+    });
+
+    // Exam info inputs (trigger refresh on change)
+    var infoIds = ["okul","ogr","ders","sinif","donem","sinavno","tarih","tedbirler","sorunlar"];
+    for(var i=0; i<infoIds.length; i++){
+      var el = $(infoIds[i]);
+      if(el){
+        el.addEventListener("input", refresh);
+        el.addEventListener("change", refresh);
+      }
+    }
+
+    // Table delegation
+    $("tb").addEventListener("input", onStInput);
+    $("tb").addEventListener("click", function(e){
+      if(e.target && e.target.hasAttribute("data-stdel")) onStDel(e);
+    });
+
+    // Modal background click to close
+    $("modal").addEventListener("click", function(e){
+      if(e.target && e.target.id === "modal") closeModal();
+    });
+
+    // Initial render
+    renderQList();
+    renderTable();
+    refresh();
+  } catch(err){
+    document.body.innerHTML = '<div style="padding:20px;color:#ff4d6d">Hata: '+err.message+'</div>';
+  }
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+
+</body>
+</html>
